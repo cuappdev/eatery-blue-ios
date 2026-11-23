@@ -102,13 +102,19 @@ class AccountModelController: AccountViewController {
     private var accounts = EateryAccounts([])
     private var selectedAccount: EateryAccountType = .mealPlan
     private var selectedTimePeriod: TimePeriod = .past30Days
-    /// Used by barcode generation in a follow-up PR.
+    /// Used for barcode generation / Show barcode enablement.
     private var patronId: String?
 
     override func viewDidLoad() {
         super.viewDidLoad()
 
         setUpTransactionsHeaderView()
+        setUpBarcodeEntry()
+        onShowBarcode = { [weak self] in
+            self?.navigationController?.pushViewController(BarcodeViewController(), animated: true)
+        }
+        patronId = KeychainAccess.shared.retrievePatronId()
+        updateBarcodeEntryFromState()
 
         updateCellsFromState()
         updateTransactionsHeaderViewFromState()
@@ -117,6 +123,7 @@ class AccountModelController: AccountViewController {
             spinner.startAnimating()
             await updateAccountsFromNetworking()
             updateCellsFromState()
+            updateBarcodeEntryFromState()
         }
     }
 
@@ -131,7 +138,8 @@ class AccountModelController: AccountViewController {
         }
     }
 
-    private func updateAccountsFromNetworking() async {
+    @discardableResult
+    private func updateAccountsFromNetworking() async -> Bool {
         do {
             let end = Day()
 
@@ -142,15 +150,62 @@ class AccountModelController: AccountViewController {
             case .past365Days: start = end.advanced(by: -365)
             }
 
-            let payload = try await Networking.default.accounts.fetch(start: start, end: end)
-            let eateryAccounts = EateryAccounts(payload.accounts)
+            async let payload = Networking.default.accounts.fetch(start: start, end: end)
+            async let barcodeConfig = Networking.default.barcodeConfig.fetch()
+
+            let accountData = try await payload
+            let eateryAccounts = EateryAccounts(accountData.accounts)
             accounts = eateryAccounts
-            patronId = payload.patronId
-            logger.info("Account fetch complete, hasPatronId=\(patronId != nil)")
+            // Keep a cached patronId if this fetch had no transactions.
+            if let id = accountData.patronId {
+                patronId = id
+                persistPatronId(id)
+            }
+
+            do {
+                let config = try await barcodeConfig
+                persistBarcodeSeed(config)
+                logger.info(
+                    """
+                    Account fetch complete, hasPatronId=\(patronId != nil), \
+                    hasSeed=\(config.canGenerateOfflineBarcode)
+                    """
+                )
+            } catch {
+                logger.error("Barcode config fetch failed: \(error)")
+                logger.info("Account fetch complete, hasPatronId=\(patronId != nil), hasSeed=false")
+            }
         } catch {
             logger.error("\(#function): \(error)")
+            spinner.stopAnimating()
+            return false
         }
+
         spinner.stopAnimating()
+        return true
+    }
+
+    private func persistPatronId(_ id: String) {
+        KeychainAccess.shared.savePatronId(id)
+    }
+
+    private func persistBarcodeSeed(_ config: BarcodeConfig) {
+        if config.canGenerateOfflineBarcode, let seed = config.barcodeSeed {
+            KeychainAccess.shared.saveBarcodeSeed(seed)
+        } else {
+            KeychainAccess.shared.deleteBarcodeSeed()
+        }
+    }
+
+    private func updateBarcodeEntryFromState() {
+        if patronId != nil {
+            updateBarcodeEntry(isEnabled: true, hint: nil)
+        } else {
+            updateBarcodeEntry(
+                isEnabled: false,
+                hint: "No payment ID yet. Use GET once, then try again."
+            )
+        }
     }
 
     private func updateCellsFromState() {
@@ -271,10 +326,16 @@ class AccountModelController: AccountViewController {
     override func didRefresh(_ sender: UIRefreshControl) {
         super.didRefresh(sender)
 
+        Haptics.light()
+
         Task {
-            await updateAccountsFromNetworking()
+            let succeeded = await updateAccountsFromNetworking()
             updateCellsFromState()
+            updateBarcodeEntryFromState()
             sender.endRefreshing()
+            if succeeded {
+                Haptics.soft()
+            }
         }
     }
 }
