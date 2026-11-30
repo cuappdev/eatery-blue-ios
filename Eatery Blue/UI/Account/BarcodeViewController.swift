@@ -31,6 +31,9 @@ class BarcodeViewController: SheetViewController {
     private var refreshTimer: Timer?
     private var seed: String?
     private var patronId: String?
+    /// Server acceptance window for a barcode generated for a given timestamp.
+    private static let barcodeValidityInterval: TimeInterval = 5
+    private var barcodeExpiresAt: Date?
 
     // MARK: - Lifecycle
 
@@ -316,8 +319,16 @@ class BarcodeViewController: SheetViewController {
         guard seed != nil, patronId != nil else {
             return
         }
+        scheduleNextRefresh()
+    }
 
-        refreshTimer = Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in
+    private func scheduleNextRefresh() {
+        refreshTimer?.invalidate()
+        guard let barcodeExpiresAt else {
+            return
+        }
+        let interval = max(0, barcodeExpiresAt.timeIntervalSinceNow)
+        refreshTimer = Timer.scheduledTimer(withTimeInterval: interval, repeats: false) { [weak self] _ in
             Task { @MainActor in
                 self?.refreshBarcode()
             }
@@ -328,8 +339,8 @@ class BarcodeViewController: SheetViewController {
         guard let seed, let patronId else {
             return
         }
-
-        let timestamp = Int(Date().timeIntervalSince1970)
+        let generatedAt = Date()
+        let timestamp = Int(generatedAt.timeIntervalSince1970)
         do {
             let digits = try BarcodeGenerator.generateBarcode(
                 seedHex: seed,
@@ -343,7 +354,10 @@ class BarcodeViewController: SheetViewController {
             showBarcode(image: image)
         } catch {
             showMessage("Couldn't generate barcode.")
+            return
         }
+        barcodeExpiresAt = generatedAt.addingTimeInterval(Self.barcodeValidityInterval)
+        scheduleNextRefresh()
     }
 
     /// Core Image PDF417. Input must be the 22-digit string as ASCII data.
