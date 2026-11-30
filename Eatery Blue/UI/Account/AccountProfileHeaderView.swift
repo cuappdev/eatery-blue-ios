@@ -18,6 +18,7 @@ class AccountProfileHeaderView: UIView {
     private let barcodeIconView = UIImageView()
     private let barcodeTitleLabel = UILabel()
     private let barcodeLoadingSpinner = UIActivityIndicatorView(style: .medium)
+    private let profileLoadingSpinner = UIActivityIndicatorView(style: .medium)
 
     private static let avatarDiameter = 70
 
@@ -41,6 +42,7 @@ class AccountProfileHeaderView: UIView {
         setUpAvatar()
         setUpNameLabel()
         setUpEmailLabel()
+        setUpProfileLoadingSpinner()
         setUpBarcodeButton()
     }
 
@@ -66,6 +68,12 @@ class AccountProfileHeaderView: UIView {
         emailLabel.textColor = UIColor.Eatery.default00
         emailLabel.text = "netid@cornell.edu" // placholder
         cardView.addSubview(emailLabel)
+    }
+
+    private func setUpProfileLoadingSpinner() {
+        profileLoadingSpinner.color = UIColor.Eatery.default00
+        profileLoadingSpinner.hidesWhenStopped = true
+        cardView.addSubview(profileLoadingSpinner)
     }
 
     private func setUpBarcodeButton() {
@@ -136,6 +144,11 @@ class AccountProfileHeaderView: UIView {
             make.trailing.lessThanOrEqualTo(cardView.layoutMarginsGuide)
         }
 
+        profileLoadingSpinner.snp.makeConstraints { make in
+            make.centerX.equalTo(cardView)
+            make.centerY.equalTo(avatarContainer)
+        }
+
         showBarcodeButton.snp.makeConstraints { make in
             make.top.equalTo(avatarContainer.snp.bottom).offset(19)
             make.leading.trailing.bottom.equalTo(cardView.layoutMarginsGuide)
@@ -157,6 +170,16 @@ class AccountProfileHeaderView: UIView {
             avatarContainer.content.contentMode = .scaleAspectFit
             avatarContainer.content.image = UIImage(systemName: "person.fill")
         }
+    }
+
+    func setProfileContentHidden(_ isHidden: Bool) {
+        nameLabel.isHidden = isHidden
+        emailLabel.isHidden = isHidden
+        avatarContainer.isHidden = isHidden
+    }
+
+    func setProfileSpinnerVisible(_ isVisible: Bool) {
+        isVisible ? profileLoadingSpinner.startAnimating() : profileLoadingSpinner.stopAnimating()
     }
 
     func setBarcodeButtonLoading(_ isLoading: Bool) {
