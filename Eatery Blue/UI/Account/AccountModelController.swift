@@ -99,6 +99,9 @@ class AccountModelController: AccountViewController {
         return formatter
     }()
 
+    /// Minimum delay of 0.5 seconds before barcode loading spinner shows
+    private static let barcodeLoadingDelay: Duration = .milliseconds(500)
+
     private var accounts = EateryAccounts([])
     private var selectedAccount: EateryAccountType = .mealPlan
     private var selectedTimePeriod: TimePeriod = .past30Days
@@ -113,7 +116,7 @@ class AccountModelController: AccountViewController {
         onShowBarcode = { [weak self] in
             guard let self else { return }
             let loadingIndicatorTask = Task {
-                try await Task.sleep(nanoseconds: 500_000_000)
+                try await Task.sleep(for: Self.barcodeLoadingDelay)
                 self.setShowBarcodeLoading(true)
             }
             Task {

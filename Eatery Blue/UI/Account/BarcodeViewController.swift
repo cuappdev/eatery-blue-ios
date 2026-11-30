@@ -157,7 +157,7 @@ class BarcodeViewController: SheetViewController {
         profileCardView.snp.makeConstraints { make in
             make.top.equalTo(closeButton.snp.bottom).offset(24)
             make.leading.trailing.equalToSuperview().inset(26)
-            make.bottom.equalToSuperview().inset(61) // determines modal height
+            make.bottom.equalToSuperview().inset(61) // Determines sheet height as the only bottom-anchor constraint
         }
 
         profileBlueView.snp.makeConstraints { make in
