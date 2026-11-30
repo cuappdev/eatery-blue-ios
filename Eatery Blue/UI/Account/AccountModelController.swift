@@ -120,9 +120,7 @@ class AccountModelController: AccountViewController {
                 self.setShowBarcodeLoading(true)
             }
             Task {
-                let barcodeViewController = BarcodeViewController()
-                barcodeViewController.loadViewIfNeeded()
-                await barcodeViewController.loadInitialContent()
+                let barcodeViewController = await BarcodeViewController.preloaded()
                 loadingIndicatorTask.cancel()
                 self.setShowBarcodeLoading(false)
                 barcodeViewController.setUpSheetPresentation()

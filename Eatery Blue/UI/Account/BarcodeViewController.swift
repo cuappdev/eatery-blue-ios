@@ -211,6 +211,15 @@ class BarcodeViewController: SheetViewController {
         await profileTask
     }
 
+    // MARK: - Preloading
+
+    static func preloaded() async -> BarcodeViewController {
+        let viewController = BarcodeViewController()
+        viewController.loadViewIfNeeded()
+        await viewController.loadInitialContent()
+        return viewController
+    }
+
     private func updateProfileFromNetworking() async {
         do {
             let profile = try await Networking.default.getProfile()
