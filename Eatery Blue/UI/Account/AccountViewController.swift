@@ -138,6 +138,15 @@ class AccountViewController: UIViewController {
         profileHeaderView.setBarcodeButtonLoading(isLoading)
     }
 
+    func setProfileContentHidden(_ isHidden: Bool) {
+        profileHeaderView.setProfileContentHidden(isHidden)
+        layoutProfileHeader()
+    }
+
+    func setProfileSpinnerVisible(_ isVisible: Bool) {
+        profileHeaderView.setProfileSpinnerVisible(isVisible)
+    }
+
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
 
