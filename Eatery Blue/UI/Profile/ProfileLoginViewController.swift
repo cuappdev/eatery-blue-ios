@@ -61,6 +61,7 @@ class ProfileLoginViewController: UIViewController {
         ]
 
         navigationItem.title = ""
+        navigationItem.largeTitleDisplayMode = .never
 
         let standardAppearance = appearance.copy()
         standardAppearance.configureWithDefaultBackground()
@@ -69,6 +70,7 @@ class ProfileLoginViewController: UIViewController {
         let scrollEdgeAppearance = appearance.copy()
         scrollEdgeAppearance.configureWithTransparentBackground()
         navigationItem.scrollEdgeAppearance = scrollEdgeAppearance
+        navigationItem.compactAppearance = standardAppearance
 
         let settingsItem = UIBarButtonItem(
             image: UIImage(named: "Settings"),
@@ -145,7 +147,7 @@ class ProfileLoginViewController: UIViewController {
     private func setUpConstraints() {
         loginView.snp.makeConstraints { make in
             make.leading.trailing.equalToSuperview()
-            make.top.equalToSuperview().offset(96)
+            make.top.equalTo(view.safeAreaLayoutGuide.snp.top).offset(24)
         }
 
         loginButton.snp.makeConstraints { make in
