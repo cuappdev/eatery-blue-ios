@@ -48,7 +48,7 @@ class AccountProfileHeaderView: UIView {
 
     private func setUpAvatar() {
         avatarContainer.backgroundColor = UIColor.Eatery.default00.withAlphaComponent(0.25)
-        avatarContainer.layoutMargins = UIEdgeInsets(top: 16, left: 15, bottom: 19, right: 12)
+        avatarContainer.layoutMargins = UIEdgeInsets(top: 16, left: 16, bottom: 16, right: 16)
         avatarContainer.content.image = UIImage(systemName: "person.fill")
         avatarContainer.content.tintColor = UIColor.Eatery.default00
         avatarContainer.content.contentMode = .scaleAspectFit
@@ -66,7 +66,7 @@ class AccountProfileHeaderView: UIView {
     private func setUpEmailLabel() {
         emailLabel.font = .systemFont(ofSize: 14, weight: .medium)
         emailLabel.textColor = UIColor.Eatery.default00
-        emailLabel.text = "netid@cornell.edu" // placholder
+        emailLabel.text = "netid@cornell.edu" // placeholder
         cardView.addSubview(emailLabel)
     }
 
@@ -166,7 +166,7 @@ class AccountProfileHeaderView: UIView {
             avatarContainer.content.image = image
         } else {
             avatarContainer.backgroundColor = UIColor.Eatery.default00.withAlphaComponent(0.25)
-            avatarContainer.layoutMargins = UIEdgeInsets(top: 16, left: 15, bottom: 19, right: 12)
+            avatarContainer.layoutMargins = UIEdgeInsets(top: 16, left: 16, bottom: 16, right: 16)
             avatarContainer.content.contentMode = .scaleAspectFit
             avatarContainer.content.image = UIImage(systemName: "person.fill")
         }
