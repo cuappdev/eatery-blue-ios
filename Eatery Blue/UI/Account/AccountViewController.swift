@@ -76,6 +76,7 @@ class AccountViewController: UIViewController {
         )
         settingsItem.tintColor = UIColor.Eatery.default00
         navigationItem.rightBarButtonItem = settingsItem
+        navigationController?.navigationBar.isTranslucent = false
     }
 
     private func setUpView() {
