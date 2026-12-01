@@ -50,7 +50,9 @@ class AccountViewController: UIViewController {
 
     func setUpNavigation() {
         let appearance = UINavigationBarAppearance()
+        appearance.configureWithOpaqueBackground()
         appearance.backgroundColor = UIColor.Eatery.blue
+        appearance.shadowColor = .clear
         appearance.titleTextAttributes = [
             .foregroundColor: UIColor.Eatery.default00,
             .font: UIFont.eateryNavigationBarTitleFont
@@ -61,7 +63,10 @@ class AccountViewController: UIViewController {
         ]
         navigationItem.standardAppearance = appearance
         navigationItem.scrollEdgeAppearance = appearance
-        navigationItem.title = "Account"
+        navigationItem.compactAppearance = appearance
+        // Compact title shows after the large "Account" header scrolls away.
+        navigationItem.title = ""
+        navigationItem.largeTitleDisplayMode = .never
 
         let settingsItem = UIBarButtonItem(
             image: UIImage(named: "Settings"),
@@ -71,6 +76,7 @@ class AccountViewController: UIViewController {
         )
         settingsItem.tintColor = UIColor.Eatery.default00
         navigationItem.rightBarButtonItem = settingsItem
+        navigationController?.navigationBar.isTranslucent = false
     }
 
     private func setUpView() {
@@ -87,6 +93,7 @@ class AccountViewController: UIViewController {
         tableView.allowsSelection = false
         tableView.dataSource = self
         tableView.delegate = self
+        tableView.backgroundColor = UIColor.Eatery.default00
         tableView.tableHeaderView = UIView()
         tableView.tableFooterView = UIView()
         tableView.separatorStyle = .none
@@ -194,7 +201,8 @@ extension AccountViewController: UITableViewDataSource {
 
     func tableView(_: UITableView, numberOfRowsInSection section: Int) -> Int {
         switch section {
-        case 0: return 2 + balanceItems.count // First cell is the header, last cell is a large separator
+        case 0: return 3 + balanceItems
+            .count // First cell is a breaker, second is the header, last cell is a large separator
         case 1: return 1 + transactionItems.count // First cell is the header
         default: return 0
         }
@@ -204,22 +212,27 @@ extension AccountViewController: UITableViewDataSource {
         switch indexPath.section {
         case 0:
             if indexPath.row == 0 {
+                let view = UIView()
+                view.backgroundColor = UIColor.Eatery.gray00
+                view.snp.makeConstraints { make in
+                    make.height.equalTo(14)
+                }
+                return UITableViewCell(content: view)
+            } else if indexPath.row == 1 {
                 let view = ContainerView(content: UILabel())
                 view.content.font = .preferredFont(for: .title2, weight: .semibold)
                 view.content.text = "Meal Plan"
                 view.layoutMargins = UIEdgeInsets(top: 12, left: 16, bottom: 0, right: 16)
                 return UITableViewCell(content: view)
-
-            } else if indexPath.row == balanceItems.count + 1 {
+            } else if indexPath.row == balanceItems.count + 2 {
                 let view = UIView()
                 view.backgroundColor = UIColor.Eatery.gray00
                 view.snp.makeConstraints { make in
-                    make.height.equalTo(16)
+                    make.height.equalTo(14)
                 }
                 return UITableViewCell(content: view)
-
             } else {
-                let balance = balanceItems[indexPath.row - 1]
+                let balance = balanceItems[indexPath.row - 2]
                 guard let cell = tableView.dequeueReusableCell(withIdentifier: "balance", for: indexPath)
                     as? AccountBalanceTableViewCell else { return UITableViewCell() }
                 cell.titleLabel.text = balance.title
@@ -248,4 +261,15 @@ extension AccountViewController: UITableViewDataSource {
     }
 }
 
-extension AccountViewController: UITableViewDelegate {}
+extension AccountViewController: UITableViewDelegate {
+    func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        guard isProfileHeaderInstalled else { return }
+
+        let scrolled = scrollView.contentOffset.y + scrollView.adjustedContentInset.top
+        let showCompactTitle = scrolled > profileHeaderView.screenTitleCollapseOffset
+        let title = showCompactTitle ? "Account" : ""
+        if navigationItem.title != title {
+            navigationItem.title = title
+        }
+    }
+}

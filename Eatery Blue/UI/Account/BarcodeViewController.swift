@@ -51,7 +51,8 @@ class BarcodeViewController: SheetViewController {
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
 
-        RootViewController.setStatusBarStyle(.darkContent)
+        let style: UIStatusBarStyle = traitCollection.userInterfaceStyle == .dark ? .lightContent : .darkContent
+        RootViewController.setStatusBarStyle(style)
     }
 
     override func viewDidAppear(_ animated: Bool) {
@@ -69,7 +70,7 @@ class BarcodeViewController: SheetViewController {
     // MARK: - View setup
 
     private func setUpView() {
-        view.backgroundColor = .white
+        view.backgroundColor = UIColor.Eatery.default00
     }
 
     private func setUpTitleLabel() {
@@ -104,26 +105,26 @@ class BarcodeViewController: SheetViewController {
         profileCardView.shadowOffset = CGSize(width: 0, height: 2)
         profileCardView.shadowRadius = 4
         profileCardView.shadowOpacity = 0.15
-        profileCardView.content.backgroundColor = UIColor.Eatery.default00
+        profileCardView.content.backgroundColor = .white
         view.addSubview(profileCardView)
 
         profileBlueView.backgroundColor = UIColor.Eatery.blue
         profileCardView.content.addSubview(profileBlueView)
 
-        avatarContainer.backgroundColor = UIColor.Eatery.default00.withAlphaComponent(0.25)
+        avatarContainer.backgroundColor = UIColor.white.withAlphaComponent(0.25)
         avatarContainer.layoutMargins = UIEdgeInsets(top: 9, left: 9, bottom: 9, right: 9)
         avatarContainer.content.image = UIImage(systemName: "person.fill")
-        avatarContainer.content.tintColor = UIColor.Eatery.default00
+        avatarContainer.content.tintColor = .white
         avatarContainer.content.contentMode = .scaleAspectFit
         profileBlueView.addSubview(avatarContainer)
 
         nameLabel.font = .systemFont(ofSize: 18, weight: .semibold)
-        nameLabel.textColor = UIColor.Eatery.gray00
+        nameLabel.textColor = .white
         nameLabel.text = "Cornell Student"
         profileBlueView.addSubview(nameLabel)
 
         emailLabel.font = .systemFont(ofSize: 14, weight: .medium)
-        emailLabel.textColor = UIColor.Eatery.gray01
+        emailLabel.textColor = UIColor.white.withAlphaComponent(0.85)
         emailLabel.text = "netid@cornell.edu"
         profileBlueView.addSubview(emailLabel)
     }
@@ -133,6 +134,7 @@ class BarcodeViewController: SheetViewController {
         profileCardView.content.addSubview(spinner)
 
         barcodeImageView.contentMode = .scaleAspectFit
+        barcodeImageView.backgroundColor = .white
         barcodeImageView.isHidden = true
         profileCardView.content.addSubview(barcodeImageView)
 
@@ -239,9 +241,10 @@ class BarcodeViewController: SheetViewController {
             avatarContainer.content.contentMode = .scaleAspectFill
             avatarContainer.content.image = image
         } else {
-            avatarContainer.backgroundColor = UIColor.Eatery.default00.withAlphaComponent(0.25)
+            avatarContainer.backgroundColor = UIColor.white.withAlphaComponent(0.25)
             avatarContainer.layoutMargins = UIEdgeInsets(top: 9, left: 9, bottom: 9, right: 9)
             avatarContainer.content.contentMode = .scaleAspectFit
+            avatarContainer.content.tintColor = .white
             avatarContainer.content.image = UIImage(systemName: "person.fill")
         }
     }
