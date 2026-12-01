@@ -194,7 +194,8 @@ extension AccountViewController: UITableViewDataSource {
 
     func tableView(_: UITableView, numberOfRowsInSection section: Int) -> Int {
         switch section {
-        case 0: return 2 + balanceItems.count // First cell is the header, last cell is a large separator
+        case 0: return 3 + balanceItems
+            .count // First cell is a breaker, second is the header, last cell is a large separator
         case 1: return 1 + transactionItems.count // First cell is the header
         default: return 0
         }
@@ -204,22 +205,27 @@ extension AccountViewController: UITableViewDataSource {
         switch indexPath.section {
         case 0:
             if indexPath.row == 0 {
+                let view = UIView()
+                view.backgroundColor = UIColor.Eatery.gray00
+                view.snp.makeConstraints { make in
+                    make.height.equalTo(14)
+                }
+                return UITableViewCell(content: view)
+            } else if indexPath.row == 1 {
                 let view = ContainerView(content: UILabel())
                 view.content.font = .preferredFont(for: .title2, weight: .semibold)
                 view.content.text = "Meal Plan"
                 view.layoutMargins = UIEdgeInsets(top: 12, left: 16, bottom: 0, right: 16)
                 return UITableViewCell(content: view)
-
-            } else if indexPath.row == balanceItems.count + 1 {
+            } else if indexPath.row == balanceItems.count + 2 {
                 let view = UIView()
                 view.backgroundColor = UIColor.Eatery.gray00
                 view.snp.makeConstraints { make in
-                    make.height.equalTo(16)
+                    make.height.equalTo(14)
                 }
                 return UITableViewCell(content: view)
-
             } else {
-                let balance = balanceItems[indexPath.row - 1]
+                let balance = balanceItems[indexPath.row - 2]
                 guard let cell = tableView.dequeueReusableCell(withIdentifier: "balance", for: indexPath)
                     as? AccountBalanceTableViewCell else { return UITableViewCell() }
                 cell.titleLabel.text = balance.title

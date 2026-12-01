@@ -35,6 +35,7 @@ class AccountProfileHeaderView: UIView {
     }
 
     private func setUpSelf() {
+        layoutMargins = .zero
         addSubview(cardView)
         cardView.backgroundColor = UIColor.Eatery.blue
         cardView.layer.cornerRadius = 8
@@ -107,7 +108,7 @@ class AccountProfileHeaderView: UIView {
         barcodeIconView.snp.makeConstraints { make in
             make.leading.centerY.equalToSuperview()
             make.top.greaterThanOrEqualToSuperview()
-            make.width.height.equalTo(15)
+            make.width.height.equalTo(17)
         }
 
         barcodeTitleLabel.snp.makeConstraints { make in
