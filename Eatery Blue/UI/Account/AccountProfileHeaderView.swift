@@ -8,6 +8,9 @@
 import UIKit
 
 class AccountProfileHeaderView: UIView {
+    private let refreshBleedView = UIView()
+    private let titleBackgroundView = UIView()
+    private let screenTitleLabel = UILabel()
     private let cardView = UIView()
 
     private let avatarContainer = ContainerView(pillContent: UIImageView())
@@ -21,6 +24,7 @@ class AccountProfileHeaderView: UIView {
     private let profileLoadingSpinner = UIActivityIndicatorView(style: .medium)
 
     private static let avatarDiameter = 70
+    private static let refreshBleedHeight: CGFloat = 500
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -36,6 +40,20 @@ class AccountProfileHeaderView: UIView {
 
     private func setUpSelf() {
         layoutMargins = .zero
+        clipsToBounds = false
+        backgroundColor = UIColor.Eatery.default00
+
+        addSubview(refreshBleedView)
+        refreshBleedView.backgroundColor = UIColor.Eatery.blue
+
+        addSubview(titleBackgroundView)
+        titleBackgroundView.backgroundColor = UIColor.Eatery.blue
+
+        addSubview(screenTitleLabel)
+        screenTitleLabel.text = "Account"
+        screenTitleLabel.font = .eateryNavigationBarLargeTitleFont
+        screenTitleLabel.textColor = UIColor.Eatery.default00
+
         addSubview(cardView)
         cardView.backgroundColor = UIColor.Eatery.blue
         cardView.layer.cornerRadius = 8
@@ -124,8 +142,26 @@ class AccountProfileHeaderView: UIView {
     }
 
     private func setUpConstraints() {
+        refreshBleedView.snp.makeConstraints { make in
+            make.leading.trailing.equalToSuperview()
+            make.bottom.equalTo(snp.top)
+            make.height.equalTo(Self.refreshBleedHeight)
+        }
+
+        screenTitleLabel.snp.makeConstraints { make in
+            make.top.equalToSuperview()
+            make.leading.trailing.equalToSuperview().inset(16)
+            make.height.equalTo(41)
+        }
+
+        titleBackgroundView.snp.makeConstraints { make in
+            make.top.leading.trailing.equalToSuperview()
+            make.bottom.equalTo(screenTitleLabel.snp.bottom).offset(7)
+        }
+
         cardView.snp.makeConstraints { make in
-            make.edges.equalTo(layoutMarginsGuide).inset(24)
+            make.top.equalTo(titleBackgroundView.snp.bottom).offset(24)
+            make.leading.trailing.bottom.equalToSuperview().inset(24)
         }
 
         avatarContainer.snp.makeConstraints { make in

@@ -61,7 +61,8 @@ class AccountViewController: UIViewController {
         ]
         navigationItem.standardAppearance = appearance
         navigationItem.scrollEdgeAppearance = appearance
-        navigationItem.title = "Account"
+        navigationItem.title = ""
+        navigationItem.largeTitleDisplayMode = .never
 
         let settingsItem = UIBarButtonItem(
             image: UIImage(named: "Settings"),
@@ -87,6 +88,7 @@ class AccountViewController: UIViewController {
         tableView.allowsSelection = false
         tableView.dataSource = self
         tableView.delegate = self
+        tableView.backgroundColor = UIColor.Eatery.blue
         tableView.tableHeaderView = UIView()
         tableView.tableFooterView = UIView()
         tableView.separatorStyle = .none
