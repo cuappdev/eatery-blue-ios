@@ -147,7 +147,7 @@ class ProfileLoginViewController: UIViewController {
     private func setUpConstraints() {
         loginView.snp.makeConstraints { make in
             make.leading.trailing.equalToSuperview()
-            make.top.equalTo(view.safeAreaLayoutGuide.snp.top).offset(24)
+            make.top.equalTo(view.safeAreaLayoutGuide.snp.top).offset(2)
         }
 
         loginButton.snp.makeConstraints { make in
