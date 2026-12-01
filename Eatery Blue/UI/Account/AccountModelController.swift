@@ -99,6 +99,9 @@ class AccountModelController: AccountViewController {
         return formatter
     }()
 
+    /// Minimum delay of 0.5 seconds before loading spinner shows
+    private static let spinnerLoadingDelay: Duration = .milliseconds(500)
+
     private var accounts = EateryAccounts([])
     private var selectedAccount: EateryAccountType = .mealPlan
     private var selectedTimePeriod: TimePeriod = .past30Days
@@ -113,13 +116,11 @@ class AccountModelController: AccountViewController {
         onShowBarcode = { [weak self] in
             guard let self else { return }
             let loadingIndicatorTask = Task {
-                try await Task.sleep(nanoseconds: 500_000_000)
+                try await Task.sleep(for: Self.spinnerLoadingDelay)
                 self.setShowBarcodeLoading(true)
             }
             Task {
-                let barcodeViewController = BarcodeViewController()
-                barcodeViewController.loadViewIfNeeded()
-                await barcodeViewController.loadInitialContent()
+                let barcodeViewController = await BarcodeViewController.preloaded()
                 loadingIndicatorTask.cancel()
                 self.setShowBarcodeLoading(false)
                 barcodeViewController.setUpSheetPresentation()
@@ -133,14 +134,23 @@ class AccountModelController: AccountViewController {
         updateCellsFromState()
         updateTransactionsHeaderViewFromState()
 
-        Task {
+        let accountsTask = Task {
             spinner.startAnimating()
             await updateAccountsFromNetworking()
             updateCellsFromState()
             updateBarcodeEntryFromState()
         }
         Task {
+            setProfileContentHidden(true)
+            let loadingIndicatorTask = Task {
+                try await Task.sleep(for: Self.spinnerLoadingDelay)
+                self.setProfileSpinnerVisible(true)
+            }
             await updateProfileFromNetworking()
+            await accountsTask.value
+            loadingIndicatorTask.cancel()
+            self.setProfileSpinnerVisible(false)
+            self.setProfileContentHidden(false)
         }
     }
 
