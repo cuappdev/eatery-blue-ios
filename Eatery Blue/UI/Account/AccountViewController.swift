@@ -50,7 +50,9 @@ class AccountViewController: UIViewController {
 
     func setUpNavigation() {
         let appearance = UINavigationBarAppearance()
+        appearance.configureWithOpaqueBackground()
         appearance.backgroundColor = UIColor.Eatery.blue
+        appearance.shadowColor = .clear
         appearance.titleTextAttributes = [
             .foregroundColor: UIColor.Eatery.default00,
             .font: UIFont.eateryNavigationBarTitleFont
@@ -61,6 +63,8 @@ class AccountViewController: UIViewController {
         ]
         navigationItem.standardAppearance = appearance
         navigationItem.scrollEdgeAppearance = appearance
+        navigationItem.compactAppearance = appearance
+        // Compact title shows after the large "Account" header scrolls away.
         navigationItem.title = ""
         navigationItem.largeTitleDisplayMode = .never
 
@@ -88,7 +92,7 @@ class AccountViewController: UIViewController {
         tableView.allowsSelection = false
         tableView.dataSource = self
         tableView.delegate = self
-        tableView.backgroundColor = UIColor.Eatery.blue
+        tableView.backgroundColor = UIColor.Eatery.default00
         tableView.tableHeaderView = UIView()
         tableView.tableFooterView = UIView()
         tableView.separatorStyle = .none
@@ -256,4 +260,15 @@ extension AccountViewController: UITableViewDataSource {
     }
 }
 
-extension AccountViewController: UITableViewDelegate {}
+extension AccountViewController: UITableViewDelegate {
+    func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        guard isProfileHeaderInstalled else { return }
+
+        let scrolled = scrollView.contentOffset.y + scrollView.adjustedContentInset.top
+        let showCompactTitle = scrolled > profileHeaderView.screenTitleCollapseOffset
+        let title = showCompactTitle ? "Account" : ""
+        if navigationItem.title != title {
+            navigationItem.title = title
+        }
+    }
+}

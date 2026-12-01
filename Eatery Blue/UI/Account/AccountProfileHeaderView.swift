@@ -26,6 +26,11 @@ class AccountProfileHeaderView: UIView {
     private static let avatarDiameter = 70
     private static let refreshBleedHeight: CGFloat = 500
 
+    /// Distance to scroll before the compact nav "Account" title should appear.
+    var screenTitleCollapseOffset: CGFloat {
+        titleBackgroundView.frame.maxY
+    }
+
     override init(frame: CGRect) {
         super.init(frame: frame)
 
